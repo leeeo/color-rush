@@ -1,4 +1,6 @@
+import 'package:colorrush/core/app_colors.dart';
 import 'package:colorrush/core/prefs.dart';
+import 'package:colorrush/core/strings.dart';
 import 'package:colorrush/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,6 +54,43 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('a correct answer still counts with animations disabled',
+      (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await startGame(tester);
+
+    final correct = answerButton(tester, correct: true);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('RETRY'), findsNothing,
+        reason: 'the first round should last two seconds even with reduced motion');
+    await tester.tap(correct);
+    await tester.pump();
+
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('RETRY'), findsNothing);
+  });
+
+  for (final rebuild in [false, true]) {
+    testWidgets('a pending touch cannot answer the next round (rebuild: $rebuild)',
+        (tester) async {
+      await startGame(tester);
+      final correct = answerButton(tester, correct: true);
+      final other = answerButton(tester, correct: false);
+
+      final pending = await tester.startGesture(tester.getCenter(other));
+      await tester.tap(correct);
+      if (rebuild) await tester.pump();
+      await pending.up();
+      await tester.pump();
+
+      expect(find.text('RETRY'), findsNothing);
+      expect(find.text('1'), findsOneWidget,
+          reason: 'only the correct answer on the displayed round should count');
+    });
+  }
 
   for (final bottomInset in [24.0, 48.0]) {
     testWidgets('home and game respect edge-to-edge insets ($bottomInset)',
@@ -111,4 +150,24 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+}
+
+Future<void> startGame(WidgetTester tester) async {
+  await tester.pumpWidget(const ColorRushApp());
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('PLAY'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('TAP TO START'));
+  await tester.pump();
+}
+
+Finder answerButton(WidgetTester tester, {required bool correct}) {
+  final word = tester.widget<Text>(find.byWidgetPredicate(
+    (widget) => widget is Text && S.en.colorNames.containsValue(widget.data),
+  ));
+  final meaning = S.en.colorNames.entries.singleWhere(
+    (entry) => entry.value == word.data,
+  ).key;
+  final matches = word.style?.color == AppColors.of(meaning);
+  return find.text(matches == correct ? 'MATCH' : 'NO MATCH');
 }

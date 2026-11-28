@@ -27,7 +27,6 @@ class _GameScreenState extends State<GameScreen>
   StroopRound _round =
       const StroopRound(word: GameColor.red, ink: GameColor.red);
   int _score = 0;
-  int _roundCount = 0;
   bool _continueUsed = false;
   bool _isNewBest = false;
   bool _adInProgress = false;
@@ -38,8 +37,9 @@ class _GameScreenState extends State<GameScreen>
     _timer = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: GameLogic.baseTimeMs),
+      animationBehavior: AnimationBehavior.preserve,
     )..addStatusListener((status) {
-        if (status == AnimationStatus.completed) _onTimeout();
+        if (status == AnimationStatus.completed && _phase == _Phase.playing) _die();
       });
   }
 
@@ -62,10 +62,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _nextRound() {
-    setState(() {
-      _round = _logic.nextRound();
-      _roundCount++;
-    });
+    setState(() => _round = _logic.nextRound());
     _timer.duration =
         Duration(milliseconds: _logic.timeLimitMsForScore(_score));
     _timer.forward(from: 0);
@@ -81,10 +78,6 @@ class _GameScreenState extends State<GameScreen>
     } else {
       _die();
     }
-  }
-
-  void _onTimeout() {
-    if (_phase == _Phase.playing) _die();
   }
 
   void _die() {
@@ -136,6 +129,7 @@ class _GameScreenState extends State<GameScreen>
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final round = _round;
     return Scaffold(
       body: SafeArea(
         child: Stack(
@@ -148,13 +142,16 @@ class _GameScreenState extends State<GameScreen>
                 Expanded(
                   child: _phase == _Phase.ready
                       ? _ReadyView(label: s.tapToStart, onTap: _start)
-                      : _WordView(round: _round, roundKey: _roundCount, s: s),
+                      : _WordView(round: round, s: s),
                 ),
                 _AnswerButtons(
+                  key: ObjectKey(round),
                   enabled: _phase == _Phase.playing,
                   matchLabel: s.match,
                   noMatchLabel: s.noMatch,
-                  onAnswer: (m) => _answer(answeredMatch: m),
+                  onAnswer: (m) {
+                    if (identical(round, _round)) _answer(answeredMatch: m);
+                  },
                 ),
               ],
             ),
@@ -280,17 +277,16 @@ class _ReadyView extends StatelessWidget {
 }
 
 class _WordView extends StatelessWidget {
-  const _WordView({required this.round, required this.roundKey, required this.s});
+  const _WordView({required this.round, required this.s});
 
   final StroopRound round;
-  final int roundKey;
   final S s;
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: TweenAnimationBuilder<double>(
-        key: ValueKey(roundKey),
+        key: ObjectKey(round),
         tween: Tween(begin: 0.7, end: 1),
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeOutBack,
@@ -312,6 +308,7 @@ class _WordView extends StatelessWidget {
 
 class _AnswerButtons extends StatelessWidget {
   const _AnswerButtons({
+    super.key,
     required this.enabled,
     required this.matchLabel,
     required this.noMatchLabel,
