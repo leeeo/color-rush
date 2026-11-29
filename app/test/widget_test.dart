@@ -51,6 +51,7 @@ void main() {
     await tester.tap(find.byTooltip('How to play'));
     await tester.pumpAndSettle();
     expect(find.text('How to play'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Privacy policy'), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
   });

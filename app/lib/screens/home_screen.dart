@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_colors.dart';
 import '../core/haptics.dart';
@@ -52,6 +54,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _openPrivacyPolicy() async {
+    final uri = Uri.https('leeeo.github.io', '/color-rush/privacy.html');
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+    } on PlatformException {
+      // A device without an available browser can reject the launch.
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(S.of(context).privacyPolicyOpenFailed)),
+    );
+  }
+
   void _showHowToPlay() {
     final s = S.of(context);
     showDialog<void>(
@@ -61,6 +76,10 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(s.howToPlay),
         content: Text(s.howToPlayBody, style: const TextStyle(height: 1.5)),
         actions: [
+          TextButton(
+            onPressed: _openPrivacyPolicy,
+            child: Text(s.privacyPolicy),
+          ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(s.ok),

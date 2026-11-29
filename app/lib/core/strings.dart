@@ -39,6 +39,8 @@ class S {
     required this.adNotReady,
     required this.ok,
     required this.privacySettings,
+    required this.privacyPolicy,
+    required this.privacyPolicyOpenFailed,
   });
 
   final String appTitle;
@@ -74,6 +76,8 @@ class S {
   final String adNotReady;
   final String ok;
   final String privacySettings;
+  final String privacyPolicy;
+  final String privacyPolicyOpenFailed;
 
   String colorName(GameColor c) => colorNames[c]!;
 
@@ -123,6 +127,8 @@ class S {
     adNotReady: '광고를 아직 불러오지 못했습니다. 잠시 후 다시 시도해주세요.',
     ok: '확인',
     privacySettings: '광고 개인정보 설정',
+    privacyPolicy: '개인정보처리방침',
+    privacyPolicyOpenFailed: '개인정보처리방침을 열지 못했어요.',
   );
 
   static const S en = S._(
@@ -170,6 +176,8 @@ class S {
     adNotReady: 'Ad not loaded yet. Please try again in a moment.',
     ok: 'OK',
     privacySettings: 'Ad privacy settings',
+    privacyPolicy: 'Privacy policy',
+    privacyPolicyOpenFailed: 'Could not open the privacy policy.',
   );
 
   static S of(BuildContext context) {
