@@ -11,7 +11,9 @@ import 'game_over_overlay.dart';
 enum _Phase { ready, playing, dead }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  const GameScreen({super.key, this.logic});
+
+  final GameLogic? logic;
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -19,13 +21,16 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin {
-  final GameLogic _logic = GameLogic();
+  late final GameLogic _logic = widget.logic ?? GameLogic();
 
   late final AnimationController _timer;
 
   _Phase _phase = _Phase.ready;
-  StroopRound _round =
-      const StroopRound(word: GameColor.red, ink: GameColor.red);
+  FailedRound? _failedRound;
+  StroopRound _round = const StroopRound(
+    word: GameColor.red,
+    ink: GameColor.red,
+  );
   int _score = 0;
   bool _continueUsed = false;
   bool _isNewBest = false;
@@ -34,13 +39,16 @@ class _GameScreenState extends State<GameScreen>
   @override
   void initState() {
     super.initState();
-    _timer = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: GameLogic.baseTimeMs),
-      animationBehavior: AnimationBehavior.preserve,
-    )..addStatusListener((status) {
-        if (status == AnimationStatus.completed && _phase == _Phase.playing) _die();
-      });
+    _timer =
+        AnimationController(
+          vsync: this,
+          duration: Duration(milliseconds: GameLogic.baseTimeMs),
+          animationBehavior: AnimationBehavior.preserve,
+        )..addStatusListener((status) {
+          if (status == AnimationStatus.completed && _phase == _Phase.playing) {
+            _die(chosenMatch: null);
+          }
+        });
   }
 
   @override
@@ -62,9 +70,13 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _nextRound() {
-    setState(() => _round = _logic.nextRound());
-    _timer.duration =
-        Duration(milliseconds: _logic.timeLimitMsForScore(_score));
+    setState(() {
+      _failedRound = null;
+      _round = _logic.nextRound();
+    });
+    _timer.duration = Duration(
+      milliseconds: _logic.timeLimitMsForScore(_score),
+    );
     _timer.forward(from: 0);
   }
 
@@ -76,17 +88,22 @@ class _GameScreenState extends State<GameScreen>
       setState(() => _score++);
       _nextRound();
     } else {
-      _die();
+      _die(chosenMatch: answeredMatch);
     }
   }
 
-  void _die() {
+  void _die({required bool? chosenMatch}) {
     _timer.stop();
     hapticFail();
     final wasBest = _score > 0 && _score > Prefs.highScore;
     if (wasBest) Prefs.highScore = _score;
     Prefs.gameOverCount = Prefs.gameOverCount + 1;
     setState(() {
+      _failedRound = (
+        round: _round,
+        chosenMatch: chosenMatch,
+        correctMatch: _logic.correctAnswer(_round),
+      );
       _isNewBest = wasBest;
       _phase = _Phase.dead;
     });
@@ -107,8 +124,9 @@ class _GameScreenState extends State<GameScreen>
     );
     _adInProgress = false;
     if (!earned && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(S.of(context).adNotReady)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(S.of(context).adNotReady)));
     }
   }
 
@@ -155,13 +173,14 @@ class _GameScreenState extends State<GameScreen>
                 ),
               ],
             ),
-            if (_phase == _Phase.dead)
+            if (_failedRound case final failedRound?)
               ListenableBuilder(
                 listenable: AdsManager.instance,
                 builder: (context, _) => GameOverOverlay(
                   score: _score,
                   best: Prefs.highScore,
                   isNewBest: _isNewBest,
+                  failedRound: failedRound,
                   canContinue:
                       !_continueUsed && AdsManager.instance.isRewardedReady,
                   onContinue: _continueWithAd,
@@ -237,7 +256,10 @@ class _TimerBar extends StatelessWidget {
                     heightFactor: 1,
                     child: ColoredBox(
                       color: Color.lerp(
-                          AppColors.wrong, AppColors.green, remaining)!,
+                        AppColors.wrong,
+                        AppColors.green,
+                        remaining,
+                      )!,
                     ),
                   ),
                 ],

@@ -51,8 +51,17 @@ class GameLogic {
     return StroopRound(word: word, ink: ink);
   }
 
+  bool correctAnswer(StroopRound round) => round.isMatch;
+
   /// [answeredMatch] is true when the player pressed the check (match) button.
   bool isAnswerCorrect(StroopRound round, {required bool answeredMatch}) {
-    return round.isMatch == answeredMatch;
+    return correctAnswer(round) == answeredMatch;
   }
 }
+
+/// Snapshot of the failed round; no choice means the timer expired.
+typedef FailedRound = ({
+  StroopRound round,
+  bool? chosenMatch,
+  bool correctMatch,
+});

@@ -16,6 +16,13 @@ class S {
     required this.noMatch,
     required this.gameOver,
     required this.newBest,
+    required this.roundReview,
+    required this.inkLabel,
+    required this.yourAnswer,
+    required this.timeUp,
+    required this.correctAnswer,
+    required this.matchReason,
+    required this.noMatchReason,
     required this.continueWithAd,
     required this.retry,
     required this.home,
@@ -44,6 +51,13 @@ class S {
   final String noMatch;
   final String gameOver;
   final String newBest;
+  final String roundReview;
+  final String inkLabel;
+  final String yourAnswer;
+  final String timeUp;
+  final String correctAnswer;
+  final String matchReason;
+  final String noMatchReason;
   final String continueWithAd;
   final String retry;
   final String home;
@@ -63,6 +77,8 @@ class S {
 
   String colorName(GameColor c) => colorNames[c]!;
 
+  String answerLabel(bool matches) => matches ? match : noMatch;
+
   static const S ko = S._(
     appTitle: 'Color Rush',
     tagline: '단어의 뜻과 글자 색이 같으면 ✓, 다르면 ✗!',
@@ -74,6 +90,13 @@ class S {
     noMatch: '불일치',
     gameOver: '게임 오버',
     newBest: '신기록!',
+    roundReview: '마지막 문제',
+    inkLabel: '글자 색',
+    yourAnswer: '내 답',
+    timeUp: '시간 초과',
+    correctAnswer: '정답',
+    matchReason: '단어의 뜻과 글자 색이 같아요.',
+    noMatchReason: '단어의 뜻과 글자 색이 달라요.',
     continueWithAd: '광고 보고 계속하기',
     retry: '다시하기',
     home: '홈으로',
@@ -84,7 +107,8 @@ class S {
     purchaseFailed: '구매를 완료하지 못했습니다.',
     storeUnavailable: '스토어에 연결할 수 없습니다.',
     howToPlay: '게임 방법',
-    howToPlayBody: '화면에 색깔 단어가 나타납니다.\n\n'
+    howToPlayBody:
+        '화면에 색깔 단어가 나타납니다.\n\n'
         '단어의 "뜻"과 "글자 색"이 같으면 ✓(일치),\n다르면 ✗(불일치)를 누르세요.\n\n'
         '시간이 갈수록 빨라집니다. 최고 기록에 도전하세요!',
     haptics: '진동',
@@ -112,6 +136,13 @@ class S {
     noMatch: 'NO MATCH',
     gameOver: 'GAME OVER',
     newBest: 'NEW BEST!',
+    roundReview: 'Last round',
+    inkLabel: 'Ink',
+    yourAnswer: 'Your answer',
+    timeUp: 'Time ran out',
+    correctAnswer: 'Correct answer',
+    matchReason: 'The word and its ink color match.',
+    noMatchReason: 'The word and its ink color differ.',
     continueWithAd: 'Watch ad to continue',
     retry: 'RETRY',
     home: 'HOME',
@@ -122,7 +153,8 @@ class S {
     purchaseFailed: 'Purchase could not be completed.',
     storeUnavailable: 'Store is unavailable.',
     howToPlay: 'How to play',
-    howToPlayBody: 'A color word appears on screen.\n\n'
+    howToPlayBody:
+        'A color word appears on screen.\n\n'
         'Tap ✓ (match) if the word\'s MEANING equals its INK COLOR,\n'
         'tap ✗ (no match) if it doesn\'t.\n\n'
         'It gets faster as you score. Beat your best!',

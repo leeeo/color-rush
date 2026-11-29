@@ -1,5 +1,6 @@
 import 'package:colorrush/core/prefs.dart';
 import 'package:colorrush/core/strings.dart';
+import 'package:colorrush/game/game_logic.dart';
 import 'package:colorrush/game/game_over_overlay.dart';
 import 'package:colorrush/main.dart';
 import 'package:colorrush/monetization/ad_config.dart';
@@ -198,6 +199,11 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: GameOverOverlay(
+          failedRound: const (
+            round: StroopRound(word: GameColor.red, ink: GameColor.red),
+            chosenMatch: null,
+            correctMatch: true,
+          ),
           score: 1,
           best: 1,
           isNewBest: false,
