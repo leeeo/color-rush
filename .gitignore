@@ -26,3 +26,4 @@ desktop.ini
 .omo/
 __pycache__/
 *.pyc
+/app/lib/l10n/app_localizations*.dart

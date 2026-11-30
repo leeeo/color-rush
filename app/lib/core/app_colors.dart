@@ -18,15 +18,48 @@ abstract final class AppColors {
   static const Color purple = Color(0xFFA55EEA);
   static const Color orange = Color(0xFFFF7F50);
 
-  /// Palette used to color the wordmark letters on the home screen.
-  static const List<Color> wordmark = [red, orange, yellow, green, blue, purple];
+  static const Color lightBackground = Color(0xFFF8F9FC);
 
-  static Color of(GameColor c) => switch (c) {
-        GameColor.red => red,
-        GameColor.blue => blue,
-        GameColor.green => green,
-        GameColor.yellow => yellow,
-        GameColor.purple => purple,
-        GameColor.orange => orange,
+  static Color of(GameColor c, [Brightness brightness = Brightness.dark]) {
+    if (brightness == Brightness.light) {
+      return switch (c) {
+        GameColor.red => const Color(0xFF8B2D43),
+        GameColor.blue => const Color(0xFF104A7E),
+        GameColor.green => const Color(0xFF0C7E58),
+        GameColor.yellow => const Color(0xFF857018),
+        GameColor.purple => const Color(0xFF340F5D),
+        GameColor.orange => const Color(0xFF5E310C),
       };
+    }
+    return switch (c) {
+      GameColor.red => red,
+      GameColor.blue => blue,
+      GameColor.green => green,
+      GameColor.yellow => yellow,
+      GameColor.purple => purple,
+      GameColor.orange => orange,
+    };
+  }
+
+  static ThemeData theme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    return ThemeData(
+      brightness: brightness,
+      scaffoldBackgroundColor: dark ? background : lightBackground,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: green,
+        brightness: brightness,
+        primary: of(GameColor.green, brightness),
+        onPrimary: dark ? background : Colors.white,
+        error: of(GameColor.red, brightness),
+        tertiary: of(GameColor.yellow, brightness),
+        surface: dark ? surface : const Color(0xFFEDF0F6),
+        onSurface: dark ? text : const Color(0xFF171922),
+        onSurfaceVariant: dark ? textDim : const Color(0xFF4E5463),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
 }

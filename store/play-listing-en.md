@@ -1,55 +1,33 @@
-# Google Play Store Listing (English)
+# Google Play listing (en-US)
 
-Paste into Play Console > Store settings > Main store listing (English (United States)).
-Character counts were verified against Play limits (title 30 / short 80 / full 4000).
-
-## App name (30/30)
+## Title
 
 ```
-Color Rush - Reflex Brain Game
+Color Rush: Color Reflex Game
 ```
 
-## Short description (77/80)
+## Short description
 
 ```
-Word meaning vs ink color — decide in 0.8s. Free reaction time brain trainer.
+Does the word match its color? Tap match or no match before time runs out.
 ```
 
-## Full description (991/4000)
+## Full description
 
 ```
-Color Rush is a stroop-effect reflex game: decide in a split second whether a word's MEANING matches the COLOR it is printed in.
+If the word “RED” is written in blue, tap ✗ (no match). If it’s written in red, tap ✓ (match).
 
-One rule. Match means yes, mismatch means no. It sounds easy — until you only get 0.8 seconds per call.
+You have 2 seconds for the first round. Each correct answer takes 0.03 seconds off the next round, down to a minimum of 0.85 seconds. A wrong answer or a timeout ends the run. You can then review the last round and see the correct answer.
 
-■ What you get
-· 0.8 seconds per decision: reaction speed and focus at the same time
-· Rounds get faster the longer you survive
-· One-handed portrait play, a run takes under a minute
-· Haptic feedback on hit and miss (can be turned off)
-· English and Korean, switched automatically by device language
-· Fully offline, no sign-up, no account
+- Play one-handed in portrait mode. Turn vibration for correct and wrong answers off from the home screen.
+- Play in English, Korean, or Japanese. Use your device’s language or choose one in the app.
+- No account needed. Your best score is saved on your device, and you can play offline.
 
-■ Made for
-· Short commute sessions that wake your brain up
-· Measuring your reaction time and beating your own record
-· Casual play with zero tutorial
+Ads and in-app purchases
+- The game is free to play. A banner ad may appear at the bottom of the screen.
+- A full-screen ad may appear after every third game over, with at least a minute between full-screen ads.
+- After a game over, you can watch an ad to continue the same run.
+- The one-time Remove Ads purchase removes banner and full-screen ads. Ads you choose to watch to continue are still optional.
 
-■ Ads and purchases
-· Free, with every feature available
-· Watch a rewarded ad after game over to continue right where you died
-· One-time in-app purchase removes ads for good
-
-Install now and find out whether your brain reads the word or sees the color first.
+leeeo
 ```
-
-## Companion fields
-
-| Field | Value |
-|---|---|
-| Category | Games > Casual (alt: Puzzle) |
-| Privacy policy URL | https://leeeo.github.io/color-rush/privacy.html |
-| Website | https://leeeo.github.io/color-rush/ |
-| Contains ads | Yes (banner, interstitial, rewarded) |
-| In-app purchases | Yes (`remove_ads`) |
-| Target age | 13+ |

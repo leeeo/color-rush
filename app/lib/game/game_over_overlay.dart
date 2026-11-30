@@ -31,8 +31,10 @@ class GameOverOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return ColoredBox(
-      color: AppColors.background.withValues(alpha: 0.85),
+      color: theme.scaffoldBackgroundColor.withValues(alpha: 0.85),
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -40,7 +42,7 @@ class GameOverOverlay extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 400),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(24),
             ),
             child: Column(
@@ -53,17 +55,17 @@ class GameOverOverlay extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w900,
-                    color: isNewBest ? AppColors.yellow : AppColors.text,
+                    color: isNewBest ? colors.tertiary : colors.onSurface,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   '$score',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 64,
                     fontWeight: FontWeight.w900,
-                    color: AppColors.text,
+                    color: colors.onSurface,
                     height: 1,
                   ),
                 ),
@@ -71,8 +73,8 @@ class GameOverOverlay extends StatelessWidget {
                 Text(
                   '${s.best}  $best',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.textDim,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
                     fontSize: 14,
                   ),
                 ),
@@ -85,8 +87,8 @@ class GameOverOverlay extends StatelessWidget {
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text(s.continueWithAd),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.green,
-                      foregroundColor: AppColors.background,
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       textStyle: const TextStyle(
                         fontSize: 16,
@@ -117,7 +119,7 @@ class GameOverOverlay extends StatelessWidget {
                 TextButton(
                   onPressed: onHome,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.textDim,
+                    foregroundColor: colors.onSurfaceVariant,
                   ),
                   child: Text(s.home),
                 ),
@@ -139,24 +141,22 @@ class _RoundReview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (:round, :chosenMatch, :correctMatch) = failedRound;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: theme.scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(14),
       ),
       child: DefaultTextStyle(
-        style: const TextStyle(
-          color: AppColors.text,
-          fontSize: 14,
-          height: 1.35,
-        ),
+        style: TextStyle(color: colors.onSurface, fontSize: 14, height: 1.35),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               s.roundReview,
-              style: const TextStyle(color: AppColors.textDim),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
             Wrap(
               spacing: 8,
@@ -165,7 +165,7 @@ class _RoundReview extends StatelessWidget {
                 Text(
                   s.colorName(round.word),
                   style: TextStyle(
-                    color: AppColors.of(round.ink),
+                    color: AppColors.of(round.ink, theme.brightness),
                     fontWeight: FontWeight.w900,
                     fontSize: 26,
                   ),
@@ -178,7 +178,7 @@ class _RoundReview extends StatelessWidget {
               chosenMatch == null
                   ? s.timeUp
                   : '${s.yourAnswer}: ${s.answerLabel(chosenMatch)}',
-              style: const TextStyle(color: AppColors.textDim),
+              style: TextStyle(color: colors.onSurfaceVariant),
             ),
             Text(
               '${s.correctAnswer}: ${s.answerLabel(correctMatch)}',

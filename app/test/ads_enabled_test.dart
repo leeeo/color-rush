@@ -197,6 +197,8 @@ void main() {
       (tester) async {
     var continued = false;
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: S.localizationsDelegates,
+      supportedLocales: S.supportedLocales,
       home: Scaffold(
         body: GameOverOverlay(
           failedRound: const (

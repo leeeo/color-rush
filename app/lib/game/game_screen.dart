@@ -204,6 +204,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
       child: Row(
@@ -211,13 +212,13 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Text(
               '${s.best} $best',
-              style: const TextStyle(color: AppColors.textDim, fontSize: 13),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
             ),
           ),
           Text(
             '$score',
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: colors.onSurface,
               fontSize: 40,
               fontWeight: FontWeight.w900,
               height: 1,
@@ -238,6 +239,7 @@ class _TimerBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: ClipRRect(
@@ -250,14 +252,14 @@ class _TimerBar extends StatelessWidget {
               final remaining = active ? (1 - timer.value) : 1.0;
               return Stack(
                 children: [
-                  Container(color: AppColors.surface),
+                  Container(color: colors.surface),
                   FractionallySizedBox(
                     widthFactor: remaining,
                     heightFactor: 1,
                     child: ColoredBox(
                       color: Color.lerp(
-                        AppColors.wrong,
-                        AppColors.green,
+                        colors.error,
+                        colors.primary,
                         remaining,
                       )!,
                     ),
@@ -286,8 +288,8 @@ class _ReadyView extends StatelessWidget {
       child: Center(
         child: Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textDim,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 22,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.5,
@@ -314,13 +316,20 @@ class _WordView extends StatelessWidget {
         curve: Curves.easeOutBack,
         builder: (context, scale, child) =>
             Transform.scale(scale: scale, child: child),
-        child: Text(
-          s.colorName(round.word),
-          style: TextStyle(
-            color: AppColors.of(round.ink),
-            fontSize: 68,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              s.colorName(round.word),
+              maxLines: 1,
+              style: TextStyle(
+                color: AppColors.of(round.ink, Theme.of(context).brightness),
+                fontSize: 68,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+              ),
+            ),
           ),
         ),
       ),
@@ -344,6 +353,7 @@ class _AnswerButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Row(
@@ -352,7 +362,7 @@ class _AnswerButtons extends StatelessWidget {
             child: _AnswerButton(
               icon: Icons.close_rounded,
               label: noMatchLabel,
-              color: AppColors.wrong,
+              color: colors.error,
               onTap: enabled ? () => onAnswer(false) : null,
             ),
           ),
@@ -361,7 +371,7 @@ class _AnswerButtons extends StatelessWidget {
             child: _AnswerButton(
               icon: Icons.check_rounded,
               label: matchLabel,
-              color: AppColors.green,
+              color: colors.primary,
               onTap: enabled ? () => onAnswer(true) : null,
             ),
           ),

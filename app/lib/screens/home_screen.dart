@@ -8,6 +8,7 @@ import '../core/app_colors.dart';
 import '../core/haptics.dart';
 import '../core/prefs.dart';
 import '../core/strings.dart';
+import '../game/game_logic.dart';
 import '../game/game_screen.dart';
 import '../monetization/ad_config.dart';
 import '../monetization/ads_manager.dart';
@@ -15,7 +16,14 @@ import '../monetization/iap_manager.dart';
 import '../widgets/banner_ad_widget.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    required this.language,
+    required this.onLanguageChanged,
+  });
+
+  final String? language;
+  final ValueChanged<String?> onLanguageChanged;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -33,12 +41,14 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onIapMessage(IapMessage message) {
     if (!mounted) return;
     final s = S.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(switch (message) {
-        IapMessage.purchased => s.purchaseThanks,
-        IapMessage.failed => s.purchaseFailed,
-      }),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(switch (message) {
+          IapMessage.purchased => s.purchaseThanks,
+          IapMessage.failed => s.purchaseFailed,
+        }),
+      ),
+    );
   }
 
   @override
@@ -49,9 +59,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _play() {
     hapticTap();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const GameScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
   }
 
   Future<void> _openPrivacyPolicy() async {
@@ -72,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        scrollable: true,
         title: Text(s.howToPlay),
         content: Text(s.howToPlayBody, style: const TextStyle(height: 1.5)),
         actions: [
@@ -92,11 +102,14 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge(
-              [AdsManager.instance, IapManager.instance]),
+          listenable: Listenable.merge([
+            AdsManager.instance,
+            IapManager.instance,
+          ]),
           builder: (context, _) => Column(
             children: [
               Padding(
@@ -104,13 +117,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    PopupMenuButton<String>(
+                      tooltip: s.language,
+                      initialValue: widget.language ?? '',
+                      onSelected: (code) =>
+                          widget.onLanguageChanged(code.isEmpty ? null : code),
+                      icon: Icon(
+                        Icons.language,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(value: '', child: Text(s.systemLanguage)),
+                        const PopupMenuItem(value: 'ko', child: Text('한국어')),
+                        const PopupMenuItem(
+                          value: 'en',
+                          child: Text('English'),
+                        ),
+                        const PopupMenuItem(value: 'ja', child: Text('日本語')),
+                      ],
+                    ),
                     // GDPR: EEA 사용자에게는 동의 재설정 진입점 노출이 필수
                     if (AdsManager.instance.privacyOptionsRequired)
                       IconButton(
                         tooltip: s.privacySettings,
                         onPressed: AdsManager.instance.showPrivacyOptionsForm,
-                        icon: const Icon(Icons.privacy_tip_outlined,
-                            color: AppColors.textDim),
+                        icon: Icon(
+                          Icons.privacy_tip_outlined,
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     IconButton(
                       tooltip: s.haptics,
@@ -120,14 +154,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         Prefs.hapticsOn
                             ? Icons.vibration
                             : Icons.smartphone_outlined,
-                        color: AppColors.textDim,
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                     IconButton(
                       tooltip: s.howToPlay,
                       onPressed: _showHowToPlay,
-                      icon: const Icon(Icons.help_outline,
-                          color: AppColors.textDim),
+                      icon: Icon(
+                        Icons.help_outline,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -138,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 s.tagline,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textDim, fontSize: 14),
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
               ),
               const SizedBox(height: 40),
               _BestScoreChip(label: s.best, score: Prefs.highScore),
@@ -151,12 +187,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: FilledButton(
                     onPressed: _play,
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.green,
-                      foregroundColor: AppColors.background,
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
                       textStyle: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w800),
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20)),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
                     child: Text(s.play),
                   ),
@@ -181,7 +220,16 @@ class _Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const letters = 'COLOR RUSH';
+    final letters = S.of(context).appTitle.toUpperCase();
+    final brightness = Theme.of(context).brightness;
+    const palette = [
+      GameColor.red,
+      GameColor.orange,
+      GameColor.yellow,
+      GameColor.green,
+      GameColor.blue,
+      GameColor.purple,
+    ];
     var colorIndex = 0;
     return Text.rich(
       TextSpan(
@@ -192,8 +240,10 @@ class _Wordmark extends StatelessWidget {
               style: TextStyle(
                 color: ch == ' '
                     ? null
-                    : AppColors
-                        .wordmark[colorIndex++ % AppColors.wordmark.length],
+                    : AppColors.of(
+                        palette[colorIndex++ % palette.length],
+                        brightness,
+                      ),
               ),
             ),
         ],
@@ -217,21 +267,22 @@ class _BestScoreChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.emoji_events, color: AppColors.yellow, size: 20),
+          Icon(Icons.emoji_events, color: colors.tertiary, size: 20),
           const SizedBox(width: 8),
           Text(
             '$label  $score',
-            style: const TextStyle(
-              color: AppColors.text,
+            style: TextStyle(
+              color: colors.onSurface,
               fontWeight: FontWeight.w700,
               fontSize: 16,
             ),
@@ -250,14 +301,17 @@ class _PurchaseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final iap = IapManager.instance;
+    final colors = Theme.of(context).colorScheme;
     if (Prefs.adsRemoved) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.check_circle, color: AppColors.green, size: 16),
+          Icon(Icons.check_circle, color: colors.primary, size: 16),
           const SizedBox(width: 6),
-          Text(s.adsRemoved,
-              style: const TextStyle(color: AppColors.textDim, fontSize: 13)),
+          Text(
+            s.adsRemoved,
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
+          ),
         ],
       );
     }
@@ -273,12 +327,12 @@ class _PurchaseRow extends StatelessWidget {
             price == null ? s.removeAds : '${s.removeAds} · $price',
             style: const TextStyle(fontSize: 13),
           ),
-          style: TextButton.styleFrom(foregroundColor: AppColors.textDim),
+          style: TextButton.styleFrom(foregroundColor: colors.onSurfaceVariant),
         ),
         const SizedBox(width: 4),
         TextButton(
           onPressed: iap.restorePurchases,
-          style: TextButton.styleFrom(foregroundColor: AppColors.textDim),
+          style: TextButton.styleFrom(foregroundColor: colors.onSurfaceVariant),
           child: Text(s.restorePurchase, style: const TextStyle(fontSize: 13)),
         ),
       ],

@@ -8,12 +8,17 @@ abstract final class Prefs {
   static const _kAdsRemoved = 'ads_removed';
   static const _kGameOverCount = 'game_over_count';
   static const _kLastInterstitialMs = 'last_interstitial_ms';
+  static const _kLanguage = 'language';
 
   static late SharedPreferences _sp;
 
   static Future<void> init() async {
     _sp = await SharedPreferences.getInstance();
   }
+
+  static String? get language => _sp.getString(_kLanguage);
+  static Future<bool> setLanguage(String? code) =>
+      code == null ? _sp.remove(_kLanguage) : _sp.setString(_kLanguage, code);
 
   static int get highScore => _sp.getInt(_kHighScore) ?? 0;
   static set highScore(int v) => _sp.setInt(_kHighScore, v);

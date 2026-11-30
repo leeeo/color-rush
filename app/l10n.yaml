@@ -1,0 +1,4 @@
+arb-dir: lib/l10n
+template-arb-file: app_ko.arb
+preferred-supported-locales: [ko]
+nullable-getter: false

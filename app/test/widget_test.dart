@@ -1,6 +1,7 @@
 import 'package:colorrush/core/app_colors.dart';
 import 'package:colorrush/core/prefs.dart';
 import 'package:colorrush/core/strings.dart';
+import 'package:colorrush/game/game_logic.dart';
 import 'package:colorrush/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,7 @@ void main() {
   });
 
   testWidgets('home screen renders and navigates into a game', (tester) async {
+    setEnglish(tester);
     await tester.pumpWidget(const ColorRushApp());
     await tester.pumpAndSettle();
 
@@ -31,8 +33,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     const names = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PURPLE', 'ORANGE'];
     final wordVisible = names.any((n) => tester.any(find.text(n)));
-    expect(wordVisible, isTrue,
-        reason: 'a color word should be displayed during play');
+    expect(
+      wordVisible,
+      isTrue,
+      reason: 'a color word should be displayed during play',
+    );
 
     // Answer buttons visible.
     expect(find.text('MATCH'), findsOneWidget);
@@ -45,6 +50,7 @@ void main() {
   });
 
   testWidgets('how-to-play dialog opens from home', (tester) async {
+    setEnglish(tester);
     await tester.pumpWidget(const ColorRushApp());
     await tester.pumpAndSettle();
 
@@ -56,8 +62,9 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a correct answer still counts with animations disabled',
-      (tester) async {
+  testWidgets('a correct answer still counts with animations disabled', (
+    tester,
+  ) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -65,8 +72,12 @@ void main() {
 
     final correct = answerButton(tester, correct: true);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('RETRY'), findsNothing,
-        reason: 'the first round should last two seconds even with reduced motion');
+    expect(
+      find.text('RETRY'),
+      findsNothing,
+      reason:
+          'the first round should last two seconds even with reduced motion',
+    );
     await tester.tap(correct);
     await tester.pump();
 
@@ -75,27 +86,36 @@ void main() {
   });
 
   for (final rebuild in [false, true]) {
-    testWidgets('a pending touch cannot answer the next round (rebuild: $rebuild)',
-        (tester) async {
-      await startGame(tester);
-      final correct = answerButton(tester, correct: true);
-      final other = answerButton(tester, correct: false);
+    testWidgets(
+      'a pending touch cannot answer the next round (rebuild: $rebuild)',
+      (tester) async {
+        await startGame(tester);
+        final correct = answerButton(tester, correct: true);
+        final other = answerButton(tester, correct: false);
 
-      final pending = await tester.startGesture(tester.getCenter(other));
-      await tester.tap(correct);
-      if (rebuild) await tester.pump();
-      await pending.up();
-      await tester.pump();
+        final pending = await tester.startGesture(tester.getCenter(other));
+        await tester.tap(correct);
+        if (rebuild) await tester.pump();
+        await pending.up();
+        await tester.pump();
 
-      expect(find.text('RETRY'), findsNothing);
-      expect(find.text('1'), findsOneWidget,
-          reason: 'only the correct answer on the displayed round should count');
-    });
+        expect(find.text('RETRY'), findsNothing);
+        expect(
+          find.text('1'),
+          findsOneWidget,
+          reason: 'only the correct answer on the displayed round should count',
+        );
+      },
+    );
   }
 
   for (final bottomInset in [24.0, 48.0]) {
-    testWidgets('home and game respect edge-to-edge insets ($bottomInset)',
-        (tester) async {
+    testWidgets('home and game respect edge-to-edge insets ($bottomInset)', (
+      tester,
+    ) async {
+      setEnglish(tester);
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(432, 960);
       final insets = FakeViewPadding(
@@ -154,6 +174,7 @@ void main() {
 }
 
 Future<void> startGame(WidgetTester tester) async {
+  setEnglish(tester);
   await tester.pumpWidget(const ColorRushApp());
   await tester.pumpAndSettle();
   await tester.tap(find.text('PLAY'));
@@ -163,12 +184,21 @@ Future<void> startGame(WidgetTester tester) async {
 }
 
 Finder answerButton(WidgetTester tester, {required bool correct}) {
-  final word = tester.widget<Text>(find.byWidgetPredicate(
-    (widget) => widget is Text && S.en.colorNames.containsValue(widget.data),
-  ));
-  final meaning = S.en.colorNames.entries.singleWhere(
-    (entry) => entry.value == word.data,
-  ).key;
-  final matches = word.style?.color == AppColors.of(meaning);
+  final context = tester.element(find.byType(Scaffold).last);
+  final s = S.of(context);
+  final names = {for (final c in GameColor.values) s.colorName(c): c};
+  final word = tester.widget<Text>(
+    find.byWidgetPredicate(
+      (widget) => widget is Text && names.containsKey(widget.data),
+    ),
+  );
+  final matches =
+      word.style?.color ==
+      AppColors.of(names[word.data]!, Theme.of(context).brightness);
   return find.text(matches == correct ? 'MATCH' : 'NO MATCH');
+}
+
+void setEnglish(WidgetTester tester) {
+  tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 }

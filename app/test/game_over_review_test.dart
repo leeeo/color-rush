@@ -6,12 +6,11 @@ import 'package:colorrush/game/game_over_overlay.dart';
 import 'package:colorrush/game/game_screen.dart';
 import 'package:colorrush/monetization/ad_config.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const s = S.ko;
+  final s = lookupAppLocalizations(const Locale('ko'));
   const match = StroopRound(word: GameColor.red, ink: GameColor.red);
   const mismatch = StroopRound(word: GameColor.blue, ink: GameColor.orange);
 
@@ -136,9 +135,10 @@ void main() {
 }
 
 Widget testApp(Widget child) => MaterialApp(
-  theme: ThemeData.dark(useMaterial3: true),
-  localizationsDelegates: GlobalMaterialLocalizations.delegates,
-  supportedLocales: const [Locale('ko')],
+  theme: AppColors.theme(Brightness.dark),
+  localizationsDelegates: S.localizationsDelegates,
+  supportedLocales: S.supportedLocales,
+  locale: const Locale('ko'),
   home: child,
 );
 
