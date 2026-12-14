@@ -9,6 +9,8 @@ abstract final class Prefs {
   static const _kGameOverCount = 'game_over_count';
   static const _kLastInterstitialMs = 'last_interstitial_ms';
   static const _kLanguage = 'language';
+  static const _kReviewCompletedRounds = 'review_completed_rounds';
+  static const _kReviewAttempted = 'review_attempted';
 
   static late SharedPreferences _sp;
 
@@ -19,6 +21,14 @@ abstract final class Prefs {
   static String? get language => _sp.getString(_kLanguage);
   static Future<bool> setLanguage(String? code) =>
       code == null ? _sp.remove(_kLanguage) : _sp.setString(_kLanguage, code);
+
+  static int get reviewCompletedRounds =>
+      _sp.getInt(_kReviewCompletedRounds) ?? 0;
+  static Future<bool> setReviewCompletedRounds(int rounds) =>
+      _sp.setInt(_kReviewCompletedRounds, rounds);
+  static bool get reviewAttempted => _sp.getBool(_kReviewAttempted) ?? false;
+  static Future<bool> markReviewAttempted() =>
+      _sp.setBool(_kReviewAttempted, true);
 
   static int get highScore => _sp.getInt(_kHighScore) ?? 0;
   static set highScore(int v) => _sp.setInt(_kHighScore, v);

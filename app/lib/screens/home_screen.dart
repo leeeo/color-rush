@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_colors.dart';
 import '../core/haptics.dart';
+import '../core/play_review.dart';
 import '../core/prefs.dart';
 import '../core/strings.dart';
 import '../game/game_logic.dart';
@@ -31,11 +32,31 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription<IapMessage>? _iapSub;
+  Timer? _reviewTimer;
+  bool _reviewInProgress = false;
 
   @override
   void initState() {
     super.initState();
     _iapSub = IapManager.instance.messages.listen(_onIapMessage);
+    // Only on a new session, not when the home route is revealed after a loss.
+    if (PlayReview.eligible) {
+      _reviewTimer = Timer(const Duration(seconds: 15), _maybeRequestReview);
+    }
+  }
+
+  Future<void> _maybeRequestReview() async {
+    bool isSafe() =>
+        mounted &&
+        ModalRoute.of(context)?.isCurrent == true &&
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (!isSafe()) return;
+    _reviewInProgress = true;
+    try {
+      await PlayReview.requestOnce(isSafe: isSafe);
+    } finally {
+      _reviewInProgress = false;
+    }
   }
 
   void _onIapMessage(IapMessage message) {
@@ -53,11 +74,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _reviewTimer?.cancel();
     _iapSub?.cancel();
     super.dispose();
   }
 
   void _play() {
+    if (_reviewInProgress) return;
+    _reviewTimer?.cancel();
     hapticTap();
     Navigator.of(
       context,

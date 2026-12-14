@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
 import '../core/haptics.dart';
+import '../core/play_review.dart';
 import '../core/prefs.dart';
 import '../core/strings.dart';
 import '../monetization/ads_manager.dart';
@@ -85,6 +88,7 @@ class _GameScreenState extends State<GameScreen>
     _timer.stop();
     if (_logic.isAnswerCorrect(_round, answeredMatch: answeredMatch)) {
       hapticTap();
+      unawaited(PlayReview.completedRound());
       setState(() => _score++);
       _nextRound();
     } else {
