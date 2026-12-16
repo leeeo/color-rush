@@ -1,0 +1,224 @@
+{
+  "apps": {
+    "com.leeeo.colorrush": {
+      "package": "com.leeeo.colorrush",
+      "form_factor": "mobile",
+      "source_dir": "app",
+      "in_production": true,
+      "new_personal_account": true,
+      "creates_accounts": false,
+      "targets_children": false,
+      "previous_release": {
+        "version_code": 7,
+        "version_name": "1.0.5",
+        "permissions": [
+          "android.permission.INTERNET",
+          "com.google.android.gms.permission.AD_ID",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.ACCESS_ADSERVICES_AD_ID",
+          "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+          "android.permission.ACCESS_ADSERVICES_TOPICS",
+          "com.android.vending.BILLING",
+          "android.permission.WAKE_LOCK",
+          "android.permission.FOREGROUND_SERVICE",
+          "com.leeeo.colorrush.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        ]
+      },
+      "closed_test": {
+        "minimum_actual_installs": 12
+      },
+      "privacy_policy_url": "https://leeeo.github.io/color-rush/privacy.html",
+      "required_privacy_terms": [
+        [
+          "컬러 러시",
+          "Color Rush"
+        ],
+        [
+          "개인정보처리방침",
+          "Privacy Policy"
+        ]
+      ],
+      "permissions": {
+        "com.google.android.gms.permission.AD_ID": {
+          "purpose": "AdMob 광고 제공 또는 측정",
+          "policy_terms": [
+            [
+              "광고 식별자",
+              "advertising ID"
+            ]
+          ]
+        },
+        "android.permission.ACCESS_ADSERVICES_AD_ID": {
+          "purpose": "Ad SDK의 Privacy Sandbox 광고 식별자 접근",
+          "policy_terms": [
+            [
+              "광고 식별자",
+              "advertising ID"
+            ]
+          ]
+        },
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION": {
+          "purpose": "Ad SDK의 광고 성과 측정",
+          "policy_terms": [
+            [
+              "측정",
+              "measurement",
+              "attribution"
+            ]
+          ]
+        },
+        "android.permission.ACCESS_ADSERVICES_TOPICS": {
+          "purpose": "Ad SDK의 관심사 기반 광고",
+          "policy_terms": [
+            [
+              "맞춤형 광고",
+              "personalized ads"
+            ]
+          ]
+        }
+      },
+      "data_safety": {
+        "AdMob": {
+          "collection": "기기/광고 식별자, IP 기반 대략적 위치, 광고·앱 상호작용, 진단",
+          "policy_terms": [
+            [
+              "AdMob",
+              "Google Mobile Ads"
+            ],
+            [
+              "광고 식별자",
+              "advertising ID"
+            ],
+            [
+              "진단",
+              "diagnostics"
+            ]
+          ]
+        },
+        "UMP": {
+          "collection": "광고 동의 선택 및 동의 상태 전달",
+          "policy_terms": [
+            [
+              "사용자 메시지 플랫폼",
+              "User Messaging Platform"
+            ],
+            [
+              "동의",
+              "consent"
+            ]
+          ]
+        },
+        "Play Billing": {
+          "collection": "구매 상태 확인 및 구매 복원; 결제 수단은 앱이 보관하지 않음",
+          "policy_terms": [
+            [
+              "Google Play Billing",
+              "Google Play 결제"
+            ],
+            [
+              "구매 복원",
+              "Restore Purchases"
+            ]
+          ]
+        }
+      },
+      "ads": {
+        "contains_ads": true,
+        "developer_website": "https://leeeo.app",
+        "publisher_line": "google.com, pub-9901401078434900, DIRECT, f08c47fec0942fa0"
+      },
+      "listing": {
+        "metadata_files": [
+          "store/play-listing-ko.md",
+          "store/play-listing-en.md"
+        ],
+        "screenshots": {
+          "ko-KR": [
+            {
+              "path": "store/assets/screenshots/ko-1-home.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "29564975661b059b59ef6e6016b3b8a36703458c1061f9f9d8abdb30bb46d5c3"
+            },
+            {
+              "path": "store/assets/screenshots/ko-2-play.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "7132e98e2908399240e8afd3e6fcbff36a0833fc97c1ff1536b9838a5149d8ff"
+            },
+            {
+              "path": "store/assets/screenshots/ko-3-gameover.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "a24d64f145f292c322e859c5aff73a695a938f860290f75a73150ada8c8ae7f1"
+            },
+            {
+              "path": "store/assets/screenshots/ko-4-howtoplay.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "aec2e1b52acae6a301fccfc695f464b9142463fea2ef70f5fd3b6c4697cc0eae"
+            }
+          ],
+          "en-US": [
+            {
+              "path": "store/assets/screenshots/en-1-home.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "304a4dd454ff4c213ee53c0eabe516db683bc1493065fb5bff509fff1cb0fd39"
+            },
+            {
+              "path": "store/assets/screenshots/en-2-play.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "cd5f20816ed8c34cef81733866877151d5c54658863239936654097c446b8b41"
+            },
+            {
+              "path": "store/assets/screenshots/en-3-gameover.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "18279faa55fd394e92eae021e6700aa506b8e2dc39b41511f8b9c5742787eaac"
+            },
+            {
+              "path": "store/assets/screenshots/en-4-howtoplay.png",
+              "size": [
+                1080,
+                1920
+              ],
+              "name_review_sha256": "d09bd4bf3e871b5dfb1ec18d4e4eba586eaa7b4c57f52e51a4c6c0a4c92886e4"
+            }
+          ]
+        }
+      },
+      "features_released": {
+        "correct_answer_judgement": [
+          "정답을 눌렀는데 게임이 끝나던 문제를 고쳤습니다. 기기에서 애니메이션 줄이기를 켠 경우의 제한 시간과, 이전 문제의 늦은 터치가 다음 문제의 답으로 처리되던 문제입니다."
+        ],
+        "language_ko_en_ja": [
+          "한국어, 영어, 일본어로 플레이할 수 있습니다. 홈에서 앱 언어를 선택하거나 기기 언어를 따르도록 설정할 수 있습니다."
+        ],
+        "game_over_review": [
+          "게임 오버 화면에서 마지막 단어와 글자 색을 다시 볼 수 있습니다. 내가 고른 답 또는 시간 초과 여부와 함께 정답과 이유를 한 줄로 보여 줍니다."
+        ],
+        "play_in_app_review": [
+          "홈 화면에 Google Play 리뷰 요청이 한 번 표시될 수 있습니다.",
+          "The home screen may show a one-time Google Play review prompt.",
+          "ホーム画面で Google Play のレビューを一度だけお願いすることがあります。"
+        ]
+      }
+    }
+  }
+}

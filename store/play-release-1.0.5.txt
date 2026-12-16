@@ -1,0 +1,3 @@
+홈 화면에 Google Play 리뷰 요청이 한 번 표시될 수 있습니다.
+The home screen may show a one-time Google Play review prompt.
+ホーム画面で Google Play のレビューを一度だけお願いすることがあります。
