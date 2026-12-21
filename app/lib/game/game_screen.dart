@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 
@@ -10,6 +11,7 @@ import '../core/strings.dart';
 import '../monetization/ads_manager.dart';
 import 'game_logic.dart';
 import 'game_over_overlay.dart';
+import 'replay_seed.dart';
 
 enum _Phase { ready, playing, dead }
 
@@ -24,7 +26,13 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen>
     with SingleTickerProviderStateMixin {
-  late final GameLogic _logic = widget.logic ?? GameLogic();
+  late final GameLogic _logic =
+      widget.logic ?? GameLogic(random: _debugRandom());
+
+  Random? _debugRandom() {
+    final seed = debugReplaySeed();
+    return seed == null ? null : Random(seed);
+  }
 
   late final AnimationController _timer;
 
