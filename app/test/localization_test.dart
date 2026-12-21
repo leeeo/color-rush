@@ -94,7 +94,7 @@ void main() {
     await tester.tap(find.text('日本語'));
     await tester.pumpAndSettle();
     expect(find.text('設定'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('プレイ'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
@@ -114,7 +114,7 @@ void main() {
     await tester.tap(find.text('端末の言語'));
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(find.text('PLAY'), findsOneWidget);
     await prefs.reload();
