@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:leeeo_app_core/leeeo_app_core.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'core/app_colors.dart';
 import 'core/prefs.dart';
@@ -16,7 +18,12 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await Prefs.init();
-  runApp(const ColorRushApp());
+  runApp(
+    ColorRushApp(
+      themeController: ThemeModeController()..load(),
+      version: _version(),
+    ),
+  );
   // Ads (UMP consent + ATT + SDK) and IAP init happen after the first frame
   // so a slow network never blocks app startup. Both never throw.
   if (AdConfig.adsEnabled) {
@@ -25,8 +32,20 @@ Future<void> main() async {
   }
 }
 
+Future<String?> _version() async {
+  try {
+    final info = await PackageInfo.fromPlatform();
+    return '${info.version} (${info.buildNumber})';
+  } catch (_) {
+    return null;
+  }
+}
+
 class ColorRushApp extends StatefulWidget {
-  const ColorRushApp({super.key});
+  const ColorRushApp({super.key, this.themeController, this.version});
+
+  final ThemeModeController? themeController;
+  final Future<String?>? version;
 
   @override
   State<ColorRushApp> createState() => _ColorRushAppState();
@@ -34,6 +53,14 @@ class ColorRushApp extends StatefulWidget {
 
 class _ColorRushAppState extends State<ColorRushApp> {
   String? _language = Prefs.language;
+  late final ThemeModeController _theme =
+      widget.themeController ?? ThemeModeController();
+
+  @override
+  void dispose() {
+    _theme.dispose();
+    super.dispose();
+  }
 
   void _changeLanguage(String? code) {
     setState(() => _language = code);
@@ -41,12 +68,14 @@ class _ColorRushAppState extends State<ColorRushApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _theme,
+    builder: (context, _) => MaterialApp(
       onGenerateTitle: (context) => S.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppColors.theme(Brightness.light),
-      darkTheme: AppColors.theme(Brightness.dark),
+      theme: AppColors.shellTheme(Brightness.light),
+      darkTheme: AppColors.shellTheme(Brightness.dark),
+      themeMode: _theme.mode,
       localizationsDelegates: S.localizationsDelegates,
       supportedLocales: S.supportedLocales,
       locale: S.supportedLocales.any((l) => l.languageCode == _language)
@@ -65,7 +94,12 @@ class _ColorRushAppState extends State<ColorRushApp> {
           child: child!,
         );
       },
-      home: HomeScreen(language: _language, onLanguageChanged: _changeLanguage),
-    );
-  }
+      home: HomeScreen(
+        language: _language,
+        onLanguageChanged: _changeLanguage,
+        themeController: _theme,
+        version: widget.version,
+      ),
+    ),
+  );
 }

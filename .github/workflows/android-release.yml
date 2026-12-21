@@ -48,6 +48,11 @@ jobs:
           storeFile=../upload-keystore.jks
           EOF
 
+      - name: 비공개 leeeo-app 읽기
+        uses: ./.github/actions/leeeo-app-access
+        with:
+          deploy-key: ${{ secrets.LEEEO_APP_DEPLOY_KEY }}
+
       - name: 의존성 설치
         run: flutter pub get
 

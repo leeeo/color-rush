@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leeeo_app_core/leeeo_app_core.dart';
 
 import '../game/game_logic.dart';
 
@@ -60,6 +61,26 @@ abstract final class AppColors {
       snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
       ),
+    );
+  }
+
+  /// The shell follows the shared scale; gameplay still uses [theme].
+  static ThemeData shellTheme(Brightness brightness) {
+    final gameTheme = theme(brightness);
+    return LeeeoTheme.build(
+      LeeeoThemeConfig(
+        lightScheme: gameTheme.colorScheme,
+        darkScheme: gameTheme.colorScheme,
+        customize: (base, _) => base.copyWith(
+          scaffoldBackgroundColor: gameTheme.scaffoldBackgroundColor,
+          dialogTheme: DialogThemeData(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(LeeeoRadius.large),
+            ),
+          ),
+        ),
+      ),
+      brightness,
     );
   }
 }

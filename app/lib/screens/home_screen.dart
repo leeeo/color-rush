@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:leeeo_app_core/leeeo_app_core.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_colors.dart';
@@ -21,10 +22,14 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.language,
     required this.onLanguageChanged,
+    this.themeController,
+    this.version,
   });
 
   final String? language;
   final ValueChanged<String?> onLanguageChanged;
+  final ThemeModeController? themeController;
+  final Future<String?>? version;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -83,9 +88,34 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_reviewInProgress) return;
     _reviewTimer?.cancel();
     hapticTap();
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => Theme(
+          data: AppColors.theme(Theme.of(context).brightness),
+          child: const GameScreen(),
+        ),
+      ),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => FutureBuilder<String?>(
+          future: widget.version,
+          builder: (context, version) => ListenableBuilder(
+            listenable: AdsManager.instance,
+            builder: (context, _) => _Settings(
+              language: widget.language,
+              onLanguageChanged: widget.onLanguageChanged,
+              themeController: widget.themeController,
+              version: version.data,
+              showHelp: () => _showHowToPlay(context),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _openPrivacyPolicy() async {
@@ -101,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showHowToPlay() {
+  void _showHowToPlay(BuildContext context) {
     final s = S.of(context);
     showDialog<void>(
       context: context,
@@ -134,107 +164,184 @@ class _HomeScreenState extends State<HomeScreen> {
             AdsManager.instance,
             IapManager.instance,
           ]),
-          builder: (context, _) => Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+          builder: (context, _) => CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Column(
                   children: [
-                    PopupMenuButton<String>(
-                      tooltip: s.language,
-                      initialValue: widget.language ?? '',
-                      onSelected: (code) =>
-                          widget.onLanguageChanged(code.isEmpty ? null : code),
-                      icon: Icon(
-                        Icons.language,
-                        color: colors.onSurfaceVariant,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LeeeoSpace.sm,
                       ),
-                      itemBuilder: (context) => [
-                        PopupMenuItem(value: '', child: Text(s.systemLanguage)),
-                        const PopupMenuItem(value: 'ko', child: Text('한국어')),
-                        const PopupMenuItem(
-                          value: 'en',
-                          child: Text('English'),
-                        ),
-                        const PopupMenuItem(value: 'ja', child: Text('日本語')),
-                      ],
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          IconButton(
+                            tooltip: s.howToPlay,
+                            onPressed: () => _showHowToPlay(context),
+                            icon: Icon(
+                              Icons.help_outline,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: LeeeoSettingsStrings.forLocale(
+                              Localizations.localeOf(context),
+                            ).title,
+                            onPressed: _openSettings,
+                            icon: Icon(
+                              Icons.settings_outlined,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    // GDPR: EEA 사용자에게는 동의 재설정 진입점 노출이 필수
-                    if (AdsManager.instance.privacyOptionsRequired)
-                      IconButton(
-                        tooltip: s.privacySettings,
-                        onPressed: AdsManager.instance.showPrivacyOptionsForm,
-                        icon: Icon(
-                          Icons.privacy_tip_outlined,
+                    const Spacer(),
+                    const _Wordmark(),
+                    const SizedBox(height: LeeeoSpace.md),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LeeeoSpace.lg,
+                      ),
+                      child: Text(
+                        s.tagline,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
                       ),
-                    IconButton(
-                      tooltip: s.haptics,
-                      onPressed: () =>
-                          setState(() => Prefs.hapticsOn = !Prefs.hapticsOn),
-                      icon: Icon(
-                        Prefs.hapticsOn
-                            ? Icons.vibration
-                            : Icons.smartphone_outlined,
-                        color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: LeeeoSpace.xxl + LeeeoSpace.sm),
+                    _BestScoreChip(label: s.best, score: Prefs.highScore),
+                    const SizedBox(height: LeeeoSpace.xl + LeeeoSpace.xs),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LeeeoSpace.xl,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: _play,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                            minimumSize: const Size(
+                              LeeeoSpace.touch,
+                              LeeeoSpace.touch + LeeeoSpace.lg,
+                            ),
+                            padding: const EdgeInsets.all(LeeeoSpace.lg),
+                            textStyle: const TextStyle(
+                              fontSize: LeeeoType.headingSmall,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                LeeeoRadius.medium,
+                              ),
+                            ),
+                          ),
+                          child: Text(s.play, textAlign: TextAlign.center),
+                        ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: s.howToPlay,
-                      onPressed: _showHowToPlay,
-                      icon: Icon(
-                        Icons.help_outline,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
+                    if (AdConfig.adsEnabled) ...[
+                      const SizedBox(height: LeeeoSpace.lg + LeeeoSpace.xs),
+                      _PurchaseRow(s: s),
+                    ],
+                    const Spacer(),
+                    if (AdConfig.adsEnabled) const BannerAdWidget(),
                   ],
                 ),
               ),
-              const Spacer(),
-              const _Wordmark(),
-              const SizedBox(height: 12),
-              Text(
-                s.tagline,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 14),
-              ),
-              const SizedBox(height: 40),
-              _BestScoreChip(label: s.best, score: Prefs.highScore),
-              const SizedBox(height: 28),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 48),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 64,
-                  child: FilledButton(
-                    onPressed: _play,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      textStyle: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                    child: Text(s.play),
-                  ),
-                ),
-              ),
-              if (AdConfig.adsEnabled) ...[
-                const SizedBox(height: 20),
-                _PurchaseRow(s: s),
-              ],
-              const Spacer(),
-              if (AdConfig.adsEnabled) const BannerAdWidget(),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Settings extends StatefulWidget {
+  const _Settings({
+    required this.language,
+    required this.onLanguageChanged,
+    required this.themeController,
+    required this.version,
+    required this.showHelp,
+  });
+
+  final String? language;
+  final ValueChanged<String?> onLanguageChanged;
+  final ThemeModeController? themeController;
+  final String? version;
+  final VoidCallback showHelp;
+
+  @override
+  State<_Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<_Settings> {
+  late String _language = widget.language ?? '';
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    return LeeeoSettingsScreen(
+      config: LeeeoAppConfig(
+        appName: s.appTitle,
+        version: widget.version,
+        privacyPolicyUrl: Uri.https(
+          'leeeo.github.io',
+          '/color-rush/privacy.html',
+        ),
+      ),
+      themeController: widget.themeController,
+      leading: [
+        PopupMenuButton<String>(
+          tooltip: s.language,
+          initialValue: _language,
+          onSelected: (code) {
+            setState(() => _language = code);
+            widget.onLanguageChanged(code.isEmpty ? null : code);
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(value: '', child: Text(s.systemLanguage)),
+            const PopupMenuItem(value: 'ko', child: Text('한국어')),
+            const PopupMenuItem(value: 'en', child: Text('English')),
+            const PopupMenuItem(value: 'ja', child: Text('日本語')),
+          ],
+          child: ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(s.language),
+            subtitle: Text(switch (_language) {
+              'ko' => '한국어',
+              'en' => 'English',
+              'ja' => '日本語',
+              _ => s.systemLanguage,
+            }),
+            trailing: const Icon(Icons.expand_more),
+          ),
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.vibration),
+          title: Text(s.haptics),
+          value: Prefs.hapticsOn,
+          onChanged: (value) => setState(() => Prefs.hapticsOn = value),
+        ),
+        ListTile(
+          leading: const Icon(Icons.help_outline),
+          title: Text(s.howToPlay),
+          onTap: widget.showHelp,
+        ),
+        if (AdsManager.instance.privacyOptionsRequired)
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(s.privacySettings),
+            onTap: AdsManager.instance.showPrivacyOptionsForm,
+          ),
+      ],
     );
   }
 }
@@ -293,22 +400,31 @@ class _BestScoreChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(
+        horizontal: LeeeoSpace.lg + LeeeoSpace.xs,
+        vertical: LeeeoSpace.sm,
+      ),
+      decoration: ShapeDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(999),
+        shape: LeeeoRadius.pill,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.emoji_events, color: colors.tertiary, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            '$label  $score',
-            style: TextStyle(
-              color: colors.onSurface,
-              fontWeight: FontWeight.w700,
-              fontSize: 16,
+          Icon(
+            Icons.emoji_events,
+            color: colors.tertiary,
+            size: LeeeoType.headingSmall,
+          ),
+          const SizedBox(width: LeeeoSpace.sm),
+          Flexible(
+            child: Text(
+              '$label  $score',
+              style: TextStyle(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w700,
+                fontSize: LeeeoType.body,
+              ),
             ),
           ),
         ],
@@ -327,37 +443,46 @@ class _PurchaseRow extends StatelessWidget {
     final iap = IapManager.instance;
     final colors = Theme.of(context).colorScheme;
     if (Prefs.adsRemoved) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      return Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: LeeeoSpace.sm,
         children: [
-          Icon(Icons.check_circle, color: colors.primary, size: 16),
-          const SizedBox(width: 6),
+          Icon(Icons.check_circle, color: colors.primary, size: LeeeoType.body),
           Text(
             s.adsRemoved,
-            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: LeeeoType.small,
+            ),
           ),
         ],
       );
     }
-    if (!iap.canBuy) return const SizedBox(height: 20);
+    if (!iap.canBuy) {
+      return const SizedBox(height: LeeeoSpace.lg + LeeeoSpace.xs);
+    }
     final price = iap.priceLabel;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: LeeeoSpace.xs,
       children: [
         TextButton.icon(
           onPressed: iap.purchasePending ? null : iap.buyRemoveAds,
-          icon: const Icon(Icons.block, size: 16),
+          icon: const Icon(Icons.block, size: LeeeoType.body),
           label: Text(
             price == null ? s.removeAds : '${s.removeAds} · $price',
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: LeeeoType.small),
           ),
           style: TextButton.styleFrom(foregroundColor: colors.onSurfaceVariant),
         ),
-        const SizedBox(width: 4),
         TextButton(
           onPressed: iap.restorePurchases,
           style: TextButton.styleFrom(foregroundColor: colors.onSurfaceVariant),
-          child: Text(s.restorePurchase, style: const TextStyle(fontSize: 13)),
+          child: Text(
+            s.restorePurchase,
+            style: const TextStyle(fontSize: LeeeoType.small),
+          ),
         ),
       ],
     );

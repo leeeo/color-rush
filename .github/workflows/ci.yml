@@ -4,12 +4,14 @@ name: CI
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/ci.yml']
+    paths: ['app/**', '.github/workflows/ci.yml', '.github/actions/leeeo-app-access/**']
   pull_request:
-    paths: ['app/**', '.github/workflows/ci.yml']
+    paths: ['app/**', '.github/workflows/ci.yml', '.github/actions/leeeo-app-access/**']
 
 jobs:
   analyze-and-test:
+    # Fork pull requests cannot read the private shared dependency.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,7 +25,12 @@ jobs:
           flutter-version: 3.41.6 # 로컬 개발 버전과 동일하게 고정
           cache: true
 
-      - name: Flutter 의존성 설치
+      - name: 비공개 leeeo-app 읽기
+        uses: ./.github/actions/leeeo-app-access
+        with:
+          deploy-key: ${{ secrets.LEEEO_APP_DEPLOY_KEY }}
+
+      - name: Flutter 패키지 받기
         run: flutter pub get
 
       - name: 정적 분석
