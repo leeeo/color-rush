@@ -79,10 +79,13 @@ void main() {
     );
   });
 
-  testWidgets('compile-time flag gates SDK entry points and monetization UI',
-      (tester) async {
-    expect(AdConfig.adsEnabled,
-        const bool.fromEnvironment('ADS_ENABLED', defaultValue: true));
+  testWidgets('compile-time flag gates SDK entry points and monetization UI', (
+    tester,
+  ) async {
+    expect(
+      AdConfig.adsEnabled,
+      const bool.fromEnvironment('ADS_ENABLED', defaultValue: true),
+    );
     SharedPreferences.setMockInitialValues({});
     await Prefs.init();
     final store = _Store();
@@ -109,8 +112,9 @@ void main() {
         _ => null,
       });
     });
-    messenger.setMockMethodCallHandler(const MethodChannel(adsChannel),
-        (call) async {
+    messenger.setMockMethodCallHandler(const MethodChannel(adsChannel), (
+      call,
+    ) async {
       sdkCalls.add(call.method);
       if (call.method == 'MobileAds#initialize') {
         // Stop at the native boundary without contacting an advertising service.
@@ -128,13 +132,16 @@ void main() {
     expect(IapManager.instance.canBuy, AdConfig.adsEnabled);
     expect(AdsManager.instance.privacyOptionsRequired, AdConfig.adsEnabled);
     if (AdConfig.adsEnabled) {
-      expect(sdkCalls, containsAllInOrder([
-        'ConsentInformation#requestConsentInfoUpdate',
-        'UserMessagingPlatform#loadAndShowConsentFormIfRequired',
-        'ConsentInformation#getPrivacyOptionsRequirementStatus',
-        'ConsentInformation#canRequestAds',
-        'MobileAds#initialize',
-      ]));
+      expect(
+        sdkCalls,
+        containsAllInOrder([
+          'ConsentInformation#requestConsentInfoUpdate',
+          'UserMessagingPlatform#loadAndShowConsentFormIfRequired',
+          'ConsentInformation#getPrivacyOptionsRequirementStatus',
+          'ConsentInformation#canRequestAds',
+          'MobileAds#initialize',
+        ]),
+      );
       expect(store.calls, ['available', 'query']);
     } else {
       expect(sdkCalls, isEmpty);
@@ -144,14 +151,24 @@ void main() {
     await tester.pumpWidget(const ColorRushApp());
     await tester.pumpAndSettle();
     final s = S.of(tester.element(find.text('PLAY')));
-    expect(find.byTooltip(s.privacySettings),
-        AdConfig.adsEnabled ? findsOneWidget : findsNothing);
-    expect(find.textContaining(s.removeAds),
-        AdConfig.adsEnabled ? findsOneWidget : findsNothing);
-    expect(find.text(s.restorePurchase),
-        AdConfig.adsEnabled ? findsOneWidget : findsNothing);
-    expect(find.byType(BannerAdWidget),
-        AdConfig.adsEnabled ? findsOneWidget : findsNothing);
+    expect(
+      find.textContaining(s.removeAds),
+      AdConfig.adsEnabled ? findsOneWidget : findsNothing,
+    );
+    expect(
+      find.text(s.restorePurchase),
+      AdConfig.adsEnabled ? findsOneWidget : findsNothing,
+    );
+    expect(
+      find.byType(BannerAdWidget),
+      AdConfig.adsEnabled ? findsOneWidget : findsNothing,
+    );
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(
+      find.widgetWithText(ListTile, s.privacySettings),
+      AdConfig.adsEnabled ? findsOneWidget : findsNothing,
+    );
 
     // Direct calls must also be harmless in disabled builds.
     AdsManager.instance.showPrivacyOptionsForm();
@@ -166,7 +183,10 @@ void main() {
     expect(rewarded, isFalse);
     if (AdConfig.adsEnabled) {
       expect(store.calls, ['available', 'query', 'buy', 'restore']);
-      expect(sdkCalls, contains('UserMessagingPlatform#showPrivacyOptionsForm'));
+      expect(
+        sdkCalls,
+        contains('UserMessagingPlatform#showPrivacyOptionsForm'),
+      );
     } else {
       expect(sdkCalls, isEmpty);
       expect(store.calls, isEmpty);
@@ -183,9 +203,9 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
     }
 
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(body: BannerAdWidget()),
-    ));
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: BannerAdWidget())),
+    );
     await tester.pump();
     expect(tester.getSize(find.byType(BannerAdWidget)), Size.zero);
     expect(tester.takeException(), isNull);
@@ -193,32 +213,37 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('disabled builds never offer an ad-based continuation',
-      (tester) async {
+  testWidgets('disabled builds never offer an ad-based continuation', (
+    tester,
+  ) async {
     var continued = false;
-    await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: S.localizationsDelegates,
-      supportedLocales: S.supportedLocales,
-      home: Scaffold(
-        body: GameOverOverlay(
-          failedRound: const (
-            round: StroopRound(word: GameColor.red, ink: GameColor.red),
-            chosenMatch: null,
-            correctMatch: true,
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: Scaffold(
+          body: GameOverOverlay(
+            failedRound: const (
+              round: StroopRound(word: GameColor.red, ink: GameColor.red),
+              chosenMatch: null,
+              correctMatch: true,
+            ),
+            score: 1,
+            best: 1,
+            isNewBest: false,
+            canContinue: true,
+            onContinue: () => continued = true,
+            onRetry: () {},
+            onHome: () {},
           ),
-          score: 1,
-          best: 1,
-          isNewBest: false,
-          canContinue: true,
-          onContinue: () => continued = true,
-          onRetry: () {},
-          onHome: () {},
         ),
       ),
-    ));
+    );
     final s = S.of(tester.element(find.byType(GameOverOverlay)));
-    expect(find.text(s.continueWithAd),
-        AdConfig.adsEnabled ? findsOneWidget : findsNothing);
+    expect(
+      find.text(s.continueWithAd),
+      AdConfig.adsEnabled ? findsOneWidget : findsNothing,
+    );
     if (AdConfig.adsEnabled) {
       await tester.tap(find.text(s.continueWithAd));
     }

@@ -87,9 +87,14 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(const ColorRushApp());
     expect(find.text('시작하기'), findsOneWidget);
+    await tester.tap(find.byTooltip('설정'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('언어'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('日本語'));
+    await tester.pumpAndSettle();
+    expect(find.text('設定'), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('プレイ'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
@@ -102,9 +107,14 @@ void main() {
     expect(find.text('プレイ'), findsOneWidget);
 
     tester.platformDispatcher.localesTestValue = const [Locale('en', 'GB')];
+    await tester.tap(find.byTooltip('設定'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('言語'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('端末の言語'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('PLAY'), findsOneWidget);
     await prefs.reload();
